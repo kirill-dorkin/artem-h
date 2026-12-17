@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Кыргызская поэзия о родной земле — 46 слайдов</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #0f0a1e;
+      --bg-mid: #1a1130;
+      --bg-mountain: #24193d;
+      --accent: #a78bfa;
+      --accent-warm: #f59e0b;
+      --text-main: #f5f3ff;
+      --text-muted: #c4b5fd;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at 20% 20%, #2b1d4d 0%, #150e28 50%, #0b0716 100%);
+      color: var(--text-main);
+      user-select: none;
+    }
+
+    .font-serif-title {
+      font-family: 'Lora', serif;
+    }
+
+    /* Декоративные горные силуэты на фоне */
+    .mountains-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .mountains-bg svg {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 36vh;
+      opacity: 0.28;
+    }
+
+    /* Сцена слайдов */
+    #deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 4.5rem 2rem 6.5rem;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(20px) scale(0.985);
+      transition: opacity 0.45s ease, transform 0.45s ease, visibility 0.45s ease;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(196, 181, 253, 0.16);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 1.5rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+    }
+
+    /* Полоса автопереключения */
+    #progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      z-index: 50;
+    }
+
+    #progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #8b5cf6, #c084fc, #f59e0b);
+      transition: width 0.1s linear;
+      box-shadow: 0 0 14px rgba(167, 139, 250, 0.8);
+    }
+
+    /* Нижняя панель управления */
+    .control-bar {
+      position: fixed;
+      bottom: 1.25rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      background: rgba(17, 11, 34, 0.82);
+      border: 1px solid rgba(196, 181, 253, 0.22);
+      backdrop-filter: blur(12px);
+      border-radius: 9999px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #ede9fe;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(167, 139, 250, 0.28);
+      border-color: rgba(196, 181, 253, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .ctrl-btn:active {
+      transform: translateY(0);
+    }
+
+    .ctrl-btn.primary {
+      background: linear-gradient(135deg, #7c3aed, #6d28d9);
+      border-color: rgba(196, 181, 253, 0.4);
+    }
+
+    .ctrl-btn.primary:hover {
+      background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+    }
+
+    @media (max-width: 640px) {
+      .slide {
+        padding: 3.5rem 1rem 6rem;
+      }
+      .control-bar {
+        width: calc(100vw - 1.25rem);
+        justify-content: space-between;
+        gap: 0.25rem;
+        padding: 0.4rem 0.5rem;
+      }
+      .ctrl-btn {
+        padding: 0.45rem 0.65rem;
+        font-size: 0.78rem;
+      }
+      .hide-sm {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Верхняя полоса таймера автопереключения (8 сек) -->
+  <div id="progress-track">
+    <div id="progress-bar"></div>
+  </div>
+
+  <!-- Верхний индикатор раздела и счётчика -->
+  <header class="fixed top-4 left-4 right-4 z-40 flex items-center justify-between pointer-events-none">
+    <div class="px-4 py-1.5 rounded-full bg-black/30 border border-violet-300/20 backdrop-blur-md text-xs sm:text-sm font-medium text-violet-200 tracking-wide">
+      <span id="section-badge">Титульный слайд</span>
+    </div>
+    <div class="flex items-center gap-2 pointer-events-auto">
+      <div class="px-3.5 py-1.5 rounded-full bg-black/35 border border-violet-300/25 backdrop-blur-md text-xs sm:text-sm font-semibold text-amber-300 tabular-nums" id="timer-badge">
+        8с
+      </div>
+      <div class="px-3.5 py-1.5 rounded-full bg-black/35 border border-violet-300/25 backdrop-blur-md text-xs sm:text-sm font-semibold text-white tabular-nums" id="counter-top">
+        1 / 46
+      </div>
+    </div>
+  </header>
+
+  <!-- Декоративные горы -->
+  <div class="mountains-bg" aria-hidden="true">
+    <svg viewBox="0 0 1440 320" preserveAspectRatio="none">
+      <path fill="#1e1538" d="M0,256L120,210L260,248L420,145L580,224L740,112L910,218L1080,130L1260,225L1440,160L1440,320L0,320Z"></path>
+      <path fill="#140d27" d="M0,275L160,225L330,270L510,185L690,255L880,165L1060,245L1250,190L1440,245L1440,320L0,320Z"></path>
+    </svg>
+  </div>
+
+  <!-- Контейнер всех 46 слайдов -->
+  <main id="deck" aria-live="polite"></main>
+
+  <!-- Нижняя панель навигации -->
+  <nav class="control-bar" aria-label="Управление презентацией">
+    <button class="ctrl-btn" id="btn-prev" title="Предыдущий слайд (←)">
+      <span>←</span><span class="hide-sm">Назад</span>
+    </button>
+
+    <span id="counter-bottom" class="px-2 text-xs sm:text-sm font-semibold text-violet-200 tabular-nums whitespace-nowrap">
+      1 / 46
+    </span>
+
+    <button class="ctrl-btn primary" id="btn-next" title="Следующий слайд (→ или Пробел)">
+      <span class="hide-sm">Вперёд</span><span>→</span>
+    </button>
+
+    <button class="ctrl-btn" id="btn-toggle" title="Пауза / Старт автопереключения">
+      <span id="toggle-icon">⏸</span><span id="toggle-label" class="hide-sm">Пауза</span>
+    </button>
+
+    <button class="ctrl-btn" id="btn-fullscreen" title="Полноэкранный режим">
+      <span>⛶</span><span class="hide-sm">Экран</span>
+    </button>
+  </nav>
+
+  <script>
+    // Данные всех 46 слайдов строго по заданной структуре
+    const SLIDES_DATA = [
+      // 1
+      {
+        type: 'title',
+        section: 'Кыргызская поэзия',
+        title: 'Кыргызская поэзия о родной земле',
+        subtitle: 'Тенти Адышева • Алыкул Осмонов • Темиркул Уметалиев',
+        accent: 'Поэтический разбор пяти произведений'
+      },
+      // 2
+      {
+        section: 'Введение',
+        title: 'Образ природы и Родины в кыргызской лирике',
+        lead: 'Пейзаж в кыргызской поэзии XX века — это живой голос самой земли, неразрывно связанный с судьбой человека.',
+        points: [
+          'Горы Ала-Тоо воплощают вечность, стойкость и высоту духа.',
+          'Реки и озёра несут жизненную силу, чистоту и покой.',
+          'Стихи о природе учат бережно любить отчий край и помнить свои корни.'
+        ]
+      },
+      // 3
+      {
+        section: 'Введение',
+        title: 'Карта поэтических образов Кыргызстана',
+        cards: [
+          { tag: 'Север и вершины', head: 'Ала-Тоо', text: 'Снежные хребты в лирике Тенти Адышевой — символ мужества и чистоты.' },
+          { tag: 'Жемчужина края', head: 'Иссык-Куль', text: 'Тихие закаты и вдохновение Алыкула Осмонова.' },
+          { tag: 'Сердце страны', head: 'Нарын', text: 'Неукротимая горная река в поэзии Темиркула Уметалиева.' },
+          { tag: 'Солнечный юг', head: 'Араван', text: 'Плодородная зелёная долина, воспетая с теплом и благодарностью.' }
+        ]
+      },
+      // 4-7: Тенти Адышева
+      {
+        section: 'Тенти Адышева',
+        title: 'Тенти Адышева: страницы биографии',
+        lead: 'Народный поэт Кыргызстана (1920–1984), одна из ярких представительниц кыргызской лирики.',
+        points: [
+          'Родилась в живописном селе Кун-Чыгыш на берегу озера Иссык-Куль.',
+          'С детства впитала красоту горных пейзажей и народного слова.',
+          'Прошла большой творческий путь, оставив глубокий след в национальной литературе.'
+        ]
+      },
+      {
+        section: 'Тенти Адышева',
+        title: 'Значение в кыргызской литературе',
+        lead: 'Её поэзия открыла для читателей искренний, доверительный и сильный женский голос.',
+        points: [
+          'Расширила тематические горизонты лирической поэзии Кыргызстана.',
+          'Показала гармонию гражданского чувства и тонких личных переживаний.',
+          'Её произведения переведены на многие языки и любимы разными поколениями.'
+        ]
+      },
+      {
+        section: 'Тенти Адышева',
+        title: 'Основные темы творчества',
+        cards: [
+          { tag: 'Тема 1', head: 'Родной край', text: 'Преклонение перед величием Ала-Тоо и чистотой горного неба.' },
+          { tag: 'Тема 2', head: 'Человек и долг', text: 'Достоинство, верность народу и сила характера.' },
+          { tag: 'Тема 3', head: 'Любовь и семья', text: 'Тепло очага, нежность и душевная щедрость.' }
+        ]
+      },
+      {
+        section: 'Тенти Адышева',
+        title: 'Художественный стиль поэтессы',
+        lead: 'Стиль Адышевой сочетает народную напевность с точностью современного образа.',
+        points: [
+          'Высокая искренность и естественная интонация разговора по душам.',
+          'Лаконичность строки, за которой стоит глубокое философское раздумье.',
+          'Зримость пейзажа: горы, ветер и солнце становятся живыми участниками чувства.'
+        ]
+      },
+      // 8-13: «Высоки наши горы»
+      {
+        section: '«Высоки наши горы»',
+        title: 'Главная тема стихотворения',
+        lead: 'Стихотворение «Высоки наши горы» посвящено духовному величию Родины и её народа.',
+        points: [
+          'Физическая высота гор перерастает в нравственную высоту человека.',
+          'Автор утверждает: любовь к родной земле передаётся из поколения в поколение.',
+          'Это поэтический гимн стойкости, гордости и верности отчему краю.'
+        ]
+      },
+      {
+        section: '«Высоки наши горы»',
+        title: 'Величественные образы гор',
+        lead: 'Хребты Ала-Тоо предстают немым, но могучим стражем страны.',
+        points: [
+          'Снежные вершины символизируют непоколебимость и вечную чистоту.',
+          'Крутые скалы и простор неба создают ощущение масштаба и силы.',
+          'Горы неразделимы с историей и характером кыргызского народа.'
+        ]
+      },
+      {
+        section: '«Высоки наши горы»',
+        title: 'Символика высоты',
+        cards: [
+          { tag: 'Смысл 1', head: 'Сила духа', text: 'Высокие вершины по плечу лишь смелым и целеустремлённым.' },
+          { tag: 'Смысл 2', head: 'Свобода', text: 'В горах рождается ощущение независимости и ясного взгляда.' },
+          { tag: 'Смысл 3', head: 'Чистота помыслов', text: 'Чем выше к небу, тем чище воздух, слово и поступок.' }
+        ]
+      },
+      {
+        type: 'quote',
+        section: '«Высоки наши горы»',
+        quote: '«Высоки наши горы, они не для маленьких птах. Горы — наша любовь. Мы её пронесли сквозь века.»',
+        author: 'Тенти Адышева, «Высоки наши горы»'
+      },
+      {
+        section: '«Высоки наши горы»',
+        title: 'Настроение и средства выразительности',
+        points: [
+          'Настроение: торжественное, гордое и вместе с тем бережно-нежное.',
+          'Метафора: «горы — наша любовь» соединяет пейзаж с главным чувством.',
+          'Контраст: орлиная высота вершин противопоставлена «маленьким птахам».',
+          'Эпитеты подчёркивают седую древность и суровую красоту хребтов.'
+        ]
+      },
+      {
+        section: '«Высоки наши горы»',
+        title: 'Вывод по произведению',
+        lead: '«Высоки наши горы» звучит как духовный завет Тенти Адышевой современникам.',
+        points: [
+          'Любовь к Родине требует не только восхищения, но и внутренней силы.',
+          'Образ гор становится нравственным ориентиром для каждого человека.'
+        ]
+      },
+      // 14-17: Алыкул Осмонов
+      {
+        section: 'Алыкул Осмонов',
+        title: 'Алыкул Осмонов: биография классика',
+        lead: 'Выдающийся кыргызский поэт и переводчик (1915–1950), проживший короткую, но яркую жизнь.',
+        points: [
+          'Рано осиротел, но благодаря таланту и труду стал главной фигурой национальной поэзии.',
+          'Блестяще перевёл на кыргызский язык произведения Шота Руставели, Шекспира, Пушкина.',
+          'Работал с невероятной самоотдачей, оставив богатое лирическое наследие.'
+        ]
+      },
+      {
+        section: 'Алыкул Осмонов',
+        title: 'Вклад в кыргызскую поэзию',
+        lead: 'Осмонов поднял кыргызскую лирику на новую философскую и художественную высоту.',
+        points: [
+          'Обновил стихотворный язык, сделав его живым, точным и музыкальным.',
+          'Соединил простоту народной речи с глубокими размышлениями о времени и судьбе.',
+          'Стал ориентиром для всех последующих поколений поэтов Кыргызстана.'
+        ]
+      },
+      {
+        section: 'Алыкул Осмонов',
+        title: 'Лирика природы у Осмонова',
+        cards: [
+          { tag: 'Особенность', head: 'Одухотворение', text: 'Природа в его стихах дышит, радуется и сопереживает человеку.' },
+          { tag: 'Ритм', head: 'Музыкальность', text: 'Каждая строчка течёт плавно, словно горный ручей или песня.' },
+          { tag: 'Глубина', head: 'Философия', text: 'За простой картиной дня скрываются мысли о смысле жизни.' }
+        ]
+      },
+      {
+        section: 'Алыкул Осмонов',
+        title: 'Неразрывная связь с Иссык-Кулем',
+        lead: 'Иссык-Куль был для Осмонова главной музой, другом и источником жизненной энергии.',
+        points: [
+          'Озеро в его стихах живое: то спокойное и ласковое, то грозное и могучее.',
+          'На берегу Иссык-Куля рождались самые светлые и проникновенные строки поэта.',
+          'Образ озера стал визитной карточкой всего творчества Алыкула Осмонова.'
+        ]
+      },
+      // 18-23: «Летний вечер»
+      {
+        section: '«Летний вечер»',
+        title: 'Описание пейзажа в «Летнем вечере»',
+        lead: 'Перед читателем раскрывается тихая и умиротворяющая картина уходящего летнего дня.',
+        points: [
+          'Дневной зной медленно сменяется долгожданной горной прохладой.',
+          'Тени гор ложатся на землю, а природа готовится к спокойному отдыху.',
+          'В каждой детали чувствуется естественная гармония и полнота жизни.'
+        ]
+      },
+      {
+        section: '«Летний вечер»',
+        title: 'Цветовая и звуковая палитра',
+        cards: [
+          { tag: 'Краски', head: 'Тёплый закат', text: 'Мягкое золото уходящего солнца, глубокий синий и фиолетовый горизонт.' },
+          { tag: 'Звуки', head: 'Тихая мелодия', text: 'Лёгкий шелест листьев, плеск воды и затихающие голоса птиц.' },
+          { tag: 'Ощущения', head: 'Свежесть', text: 'Нежное дуновение вечернего ветра после жаркого дня.' }
+        ]
+      },
+      {
+        section: '«Летний вечер»',
+        title: 'Образы неба и озера',
+        lead: 'Небо и вода в стихотворении сливаются в единое зеркало красоты.',
+        points: [
+          'Закатное небо отражается в спокойной водной глади озера.',
+          'Создаётся ощущение бесконечного простора и тихого торжества мира.',
+          'Человек, глядя на этот пейзаж, обретает внутреннее равновесие.'
+        ]
+      },
+      {
+        section: '«Летний вечер»',
+        title: 'Настроение светлого покоя',
+        lead: 'Главная эмоциональная нота «Летнего вечера» — умиротворение и благодарность.',
+        points: [
+          'Нет суеты и тревоги: время словно замедляет свой бег.',
+          'Природа дарит душе тихую радость и ощущение безопасности.',
+          'Стихотворение учит замечать красоту в обычных мгновениях жизни.'
+        ]
+      },
+      {
+        section: '«Летний вечер»',
+        title: 'Художественные приёмы',
+        points: [
+          'Мягкие, живописные эпитеты создают эффект картины маслом.',
+          'Олицетворение: вечер словно ласковый собеседник, обнимающий землю.',
+          'Плавный ритм и звукопись передают тишину и лёгкое дыхание ветра.'
+        ]
+      },
+      {
+        section: '«Летний вечер»',
+        title: 'Вывод по стихотворению «Летний вечер»',
+        lead: 'Осмонов показывает, что истинное счастье рождается из тихого единства с родной природой.',
+        points: [
+          'Летний вечер становится символом душевного тепла и мира.',
+          'Простота образа делает стихотворение близким и понятным каждому читателю.'
+        ]
+      },
+      // 24-29: «Орлиное перо»
+      {
+        section: '«Орлиное перо»',
+        title: 'Главный символ стихотворения',
+        lead: 'Орлиное перо — один из самых выразительных и многозначных символов у Осмонова.',
+        points: [
+          'Беркут в кыргызской культуре издавна почитается как царь горного неба.',
+          'Даже одно его перо хранит в себе память о высоте, ветре и полёте.',
+          'Символ объединяет мощь природы и творческое вдохновение поэта.'
+        ]
+      },
+      {
+        section: '«Орлиное перо»',
+        title: 'Тема свободы и силы духа',
+        lead: 'Произведение пронизано порывом к вершинам и отказом от всего мелкого.',
+        points: [
+          'Орёл не боится бурь и ветров — он поднимается над ними.',
+          'Свобода показана не как покой, а как смелое движение вверх.',
+          'Человеческий дух призван быть таким же зорким, гордым и независимым.'
+        ]
+      },
+      {
+        section: '«Орлиное перо»',
+        title: 'Контрасты и метафоры',
+        cards: [
+          { tag: 'Контраст', head: 'Небо и земля', text: 'Противопоставление горных высот и обыденной суеты.' },
+          { tag: 'Метафора', head: 'Перо поэта', text: 'Орлиное перо напоминает о силе и ответственности поэтического слова.' },
+          { tag: 'Динамика', head: 'Полёт', text: 'Ощущение стремительного ветра и широкого размаха крыльев.' }
+        ]
+      },
+      {
+        section: '«Орлиное перо»',
+        title: 'Ключевые мотивы произведения',
+        points: [
+          'Мотив зоркости: умение видеть далеко за горизонт.',
+          'Мотив благородства: внутренняя честь и достоинство.',
+          'Мотив мечты: стремление к недосягаемым вершинам.'
+        ]
+      },
+      {
+        section: '«Орлиное перо»',
+        title: 'Философский смысл',
+        lead: 'Алыкул Осмонов размышляет о назначении человека и художника в этом мире.',
+        points: [
+          'Настоящая жизнь измеряется не длиной пути, а высотой полёта.',
+          'Слово, подобно орлиному перу, способно пережить время и вдохновить потомков.'
+        ]
+      },
+      {
+        section: '«Орлиное перо»',
+        title: 'Вывод по стихотворению «Орлиное перо»',
+        lead: 'Вместе с «Летним вечером» оно раскрывает две грани таланта Осмонова.',
+        points: [
+          'Если «Летний вечер» — это тишина и покой, то «Орлиное перо» — порыв и высота.',
+          'Стихотворение зовёт быть сильным духом и беречь внутреннюю свободу.'
+        ]
+      },
+      // 30-33: Темиркул Уметалиев
+      {
+        section: 'Темиркул Уметалиев',
+        title: 'Темиркул Уметалиев: биография',
+        lead: 'Народный поэт Кыргызстана (1908–1991), один из зачинателей кыргызской поэзии XX века.',
+        points: [
+          'Выходец из народа, хорошо знавший жизнь и труд простых людей.',
+          'Создал множество стихотворений и поэм, вошедших в золотой фонд литературы.',
+          'Всю жизнь воспевал родную землю, мир и созидательный труд.'
+        ]
+      },
+      {
+        section: 'Темиркул Уметалиев',
+        title: 'Гражданская и пейзажная лирика',
+        lead: 'В его творчестве любовь к природе всегда связана с судьбой страны.',
+        points: [
+          'Пейзаж у Уметалиева живой, конкретный и географически узнаваемый.',
+          'Он воспевал самые разные уголки Кыргызстана — от горных рек до южных долин.',
+          'Поэт прославлял трудолюбие народа, преображающего родную землю.'
+        ]
+      },
+      {
+        section: 'Темиркул Уметалиев',
+        title: 'Любовь к родному краю',
+        cards: [
+          { tag: 'Север и центр', head: 'Суровая мощь', text: 'Горные хребты, быстрые реки и просторы высокогорья.' },
+          { tag: 'Юг', head: 'Щедрое тепло', text: 'Солнечные предгорья, зелёные сады и богатые долины.' },
+          { tag: 'Единство', head: 'Одна Родина', text: 'Разные края сливаются в один любимый образ Кыргызстана.' }
+        ]
+      },
+      {
+        section: 'Темиркул Уметалиев',
+        title: 'Поэтические особенности',
+        points: [
+          'Ясный, энергичный и выразительный язык, понятный широкому читателю.',
+          'Использование ярких народных сравнений и живых эпитетов.',
+          'Сочетание эпического размаха с лирической теплотой.'
+        ]
+      },
+      // 34-38: «Нарын»
+      {
+        section: '«Нарын»',
+        title: 'Образ могучей реки Нарын',
+        lead: 'Нарын — главная и самая протяжённая река Кыргызстана (807 км), воспетая поэтом с восхищением.',
+        points: [
+          'Река рождается высоко в ледниках Тянь-Шаня и мчится через ущелья.',
+          'В стихотворении она предстаёт сильной, стремительной и неукротимой стихией.',
+          'Её шум и мощь завораживают и наполняют душу энергией.'
+        ]
+      },
+      {
+        section: '«Нарын»',
+        title: 'Тема силы и движения',
+        lead: 'Нарын — это олицетворение непрерывного движения вперёд.',
+        points: [
+          'Вода пробивает путь сквозь камни и скалы, не зная усталости.',
+          'Этот образ перекликается с упорством и жизнелюбием народа.',
+          'Река несёт жизнь, свет и энергию всем землям, через которые протекает.'
+        ]
+      },
+      {
+        section: '«Нарын»',
+        title: 'Связь природы с историей народа',
+        points: [
+          'Вдоль берегов Нарына веками жили и трудились поколения людей.',
+          'Река была свидетелем исторических событий, радостей и испытаний.',
+          'Природа и человек связаны неразрывной нитью времени и памяти.'
+        ]
+      },
+      {
+        section: '«Нарын»',
+        title: 'Художественные средства в «Нарыне»',
+        cards: [
+          { tag: 'Динамика', head: 'Глаголы движения', text: 'Передают стремительный бег горного потока.' },
+          { tag: 'Эпитеты', head: 'Мощь и чистота', text: 'Подчёркивают бурный характер и ледниковую свежесть воды.' },
+          { tag: 'Звукопись', head: 'Рокот реки', text: 'Ритм стиха напоминает шум волн о прибрежные камни.' }
+        ]
+      },
+      {
+        section: '«Нарын»',
+        title: 'Вывод по стихотворению «Нарын»',
+        lead: 'Уметалиев создаёт величественный портрет реки-труженицы и реки-богатыря.',
+        points: [
+          'Нарын символизирует жизненную артерию и несокрушимую силу Кыргызстана.',
+          'Любовь к этой суровой природе воспитывает мужество и гордость за край.'
+        ]
+      },
+      // 39-43: «Араван»
+      {
+        section: '«Араван»',
+        title: 'Образ зелёной долины Араван',
+        lead: 'После сурового Нарына поэт переносит нас на солнечный и гостеприимный юг страны.',
+        points: [
+          'Араван предстаёт цветущим краем садов, полей и тёплых ветров.',
+          'Природа здесь мягкая, ласковая и щедрая на дары.',
+          'Контраст с высокогорьем подчёркивает богатство природы Кыргызстана.'
+        ]
+      },
+      {
+        section: '«Араван»',
+        title: 'Мотивы плодородия и тепла',
+        cards: [
+          { tag: 'Свет', head: 'Южное солнце', text: 'Щедро согревает землю, помогая созревать богатому урожаю.' },
+          { tag: 'Жизнь', head: 'Зелёные сады', text: 'Символ расцвета, достатка и мирного благополучия.' },
+          { tag: 'Настроение', head: 'Радость', text: 'Стихотворение наполнено светом, улыбкой и благодарностью.' }
+        ]
+      },
+      {
+        section: '«Араван»',
+        title: 'Описание труда и красоты земли',
+        lead: 'Красота Аравана создаётся союзом щедрой природы и заботливых человеческих рук.',
+        points: [
+          'Поэт с уважением говорит о людях, возделывающих эту плодородную землю.',
+          'Труд показан не как тяжесть, а как источник гордости и радости.',
+          'Цветущая долина — лучшая награда за терпение и любовь к краю.'
+        ]
+      },
+      {
+        section: '«Араван»',
+        title: 'Эпитеты и сравнения',
+        points: [
+          'Тёплые, красочные эпитеты передают буйство зелени и солнечный свет.',
+          'Сравнения делают образ долины живым, ласковым и близким сердцу.',
+          'Мелодичный тон стихотворения напоминает народную песню благодарности.'
+        ]
+      },
+      {
+        section: '«Араван»',
+        title: 'Вывод по стихотворению «Араван»',
+        lead: '«Араван» завершает панораму родного края у Темиркула Уметалиева.',
+        points: [
+          'Нарын и Араван вместе показывают единство и многообразие Кыргызстана.',
+          'Поэт учит любить и суровую красоту гор, и тёплую щедрость долин.'
+        ]
+      },
+      // 44: Сравнительная таблица
+      {
+        type: 'table',
+        section: 'Обобщение',
+        title: 'Сравнительная таблица всех 5 произведений',
+        rows: [
+          ['«Высоки наши горы»', 'Т. Адышева', 'Хребты Ала-Тоо', 'Торжественное, гордое', 'Высота духа и верность корням'],
+          ['«Летний вечер»', 'А. Осмонов', 'Закат, небо, озеро', 'Тихое, умиротворённое', 'Гармония человека и природы'],
+          ['«Орлиное перо»', 'А. Осмонов', 'Беркут и его перо', 'Возвышенное, смелое', 'Свобода, сила духа и мечта'],
+          ['«Нарын»', 'Т. Уметалиев', 'Могучая горная река', 'Энергичное, бодрое', 'Неукротимая сила и движение'],
+          ['«Араван»', 'Т. Уметалиев', 'Зелёная южная долина', 'Светлое, тёплое', 'Плодородие и красота труда']
+        ]
+      },
+      // 45: Вопросы для обсуждения
+      {
+        section: 'Обсуждение',
+        title: 'Вопросы для размышления и обсуждения',
+        points: [
+          '1. Какой природный образ из пяти стихотворений запомнился вам ярче всего и почему?',
+          '2. Почему в кыргызской поэзии горы так часто сравнивают с характером человека?',
+          '3. Как различаются по настроению «Летний вечер» и «Орлиное перо» Алыкула Осмонова?',
+          '4. Что общего между суровым Нарыном и солнечным Араваном у Темиркула Уметалиева?'
+        ]
+      },
+      // 46: Заключение
+      {
+        type: 'closing',
+        section: 'Заключение',
+        title: 'Единство человека и природы',
+        subtitle: 'В произведениях Тенти Адышевой, Алыкула Осмонова и Темиркула Уметалиева природа и Родина неразделимы. Через образы гор Ала-Тоо, тихих вечеров у Иссык-Куля, орлиного полёта, могучего Нарына и щедрого Аравана поэты учат нас самому главному — беречь родную землю и гордиться её красотой.',
+        footer: 'Спасибо за внимание!'
+      }
+    ];
+
+    const AUTO_DELAY_MS = 8000; // 8 секунд на слайд
+    const deck = document.getElementById('deck');
+    const progressBar = document.getElementById('progress-bar');
+    const sectionBadge = document.getElementById('section-badge');
+    const counterTop = document.getElementById('counter-top');
+    const counterBottom = document.getElementById('counter-bottom');
+    const timerBadge = document.getElementById('timer-badge');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const btnToggle = document.getElementById('btn-toggle');
+    const toggleIcon = document.getElementById('toggle-icon');
+    const toggleLabel = document.getElementById('toggle-label');
+    const btnFullscreen = document.getElementById('btn-fullscreen');
+
+    let currentIndex = 0;
+    let isPlaying = true;
+    let elapsedMs = 0;
+    let lastTick = performance.now();
+
+    // Генерация HTML для каждого слайда
+    function buildSlides() {
+      deck.innerHTML = SLIDES_DATA.map((s, idx) => {
+        if (s.type === 'title') {
+          return `
+            <section class="slide ${idx === 0 ? 'active' : ''}" data-index="${idx}">
+              <div class="max-w-4xl w-full text-center px-4">
+                <p class="uppercase tracking-[0.25em] text-amber-300 text-xs sm:text-sm font-semibold mb-5">${s.accent}</p>
+                <h1 class="font-serif-title text-4xl sm:text-6xl font-bold leading-tight text-white mb-6 drop-shadow">
+                  ${s.title}
+                </h1>
+                <div class="w-24 h-1 bg-gradient-to-r from-violet-400 via-purple-400 to-amber-400 mx-auto rounded-full mb-6"></div>
+                <p class="text-lg sm:text-2xl text-violet-200 font-light">${s.subtitle}</p>
+              </div>
+            </section>
+          `;
+        }
+
+        if (s.type === 'quote') {
+          return `
+            <section class="slide" data-index="${idx}">
+              <div class="glass-card max-w-4xl w-full p-8 sm:p-14 text-center">
+                <div class="text-5xl text-amber-400/70 font-serif-title mb-4">“</div>
+                <blockquote class="font-serif-title italic text-2xl sm:text-4xl leading-relaxed text-white mb-6">
+                  ${s.quote}
+                </blockquote>
+                <p class="text-sm sm:text-base font-medium text-violet-300 tracking-wide">— ${s.author}</p>
+              </div>
+            </section>
+          `;
+        }
+
+        if (s.type === 'table') {
+          const rowsHtml = s.rows.map(r => `
+            <tr class="border-b border-violet-300/15 hover:bg-white/5 transition-colors">
+              <td class="py-3 px-3 sm:px-4 font-semibold text-white">${r[0]}</td>
+              <td class="py-3 px-3 sm:px-4 text-violet-200">${r[1]}</td>
+              <td class="py-3 px-3 sm:px-4 text-violet-100">${r[2]}</td>
+              <td class="py-3 px-3 sm:px-4 text-amber-200 hidden md:table-cell">${r[3]}</td>
+              <td class="py-3 px-3 sm:px-4 text-violet-100 hidden sm:table-cell">${r[4]}</td>
+            </tr>
+          `).join('');
+
+          return `
+            <section class="slide" data-index="${idx}">
+              <div class="glass-card max-w-6xl w-full p-6 sm:p-10">
+                <h2 class="font-serif-title text-2xl sm:text-4xl font-bold text-white mb-6 text-center">${s.title}</h2>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse text-xs sm:text-sm md:text-base">
+                    <thead>
+                      <tr class="border-b-2 border-amber-400/60 text-amber-300 uppercase text-xs tracking-wider">
+                        <th class="py-3 px-3 sm:px-4">Произведение</th>
+                        <th class="py-3 px-3 sm:px-4">Автор</th>
+                        <th class="py-3 px-3 sm:px-4">Главный образ</th>
+                        <th class="py-3 px-3 sm:px-4 hidden md:table-cell">Настроение</th>
+                        <th class="py-3 px-3 sm:px-4 hidden sm:table-cell">Основная мысль</th>
+                      </tr>
+                    </thead>
+                    <tbody>${rowsHtml}</tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+          `;
+        }
+
+        if (s.type === 'closing') {
+          return `
+            <section class="slide" data-index="${idx}">
+              <div class="glass-card max-w-4xl w-full p-8 sm:p-14 text-center">
+                <p class="uppercase tracking-[0.22em] text-amber-300 text-xs sm:text-sm font-semibold mb-4">Общий вывод</p>
+                <h2 class="font-serif-title text-3xl sm:text-5xl font-bold text-white mb-6">${s.title}</h2>
+                <p class="text-base sm:text-xl text-violet-100 leading-relaxed mb-8">${s.subtitle}</p>
+                <div class="w-20 h-1 bg-gradient-to-r from-violet-400 to-amber-400 mx-auto rounded-full mb-6"></div>
+                <p class="text-xl sm:text-2xl font-serif-title text-amber-300">${s.footer}</p>
+              </div>
+            </section>
+          `;
+        }
+
+        // Обычный слайд (с карточками или списком пунктов)
+        const cardsHtml = s.cards ? `
+          <div class="grid grid-cols-1 ${s.cards.length === 4 ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3'} gap-4 mt-6">
+            ${s.cards.map(c => `
+              <div class="rounded-2xl bg-white/5 border border-violet-300/15 p-5 flex flex-col justify-between">
+                <div>
+                  <span class="inline-block text-xs font-semibold uppercase tracking-wider text-amber-300 mb-2">${c.tag}</span>
+                  <h3 class="font-serif-title text-xl font-bold text-white mb-2">${c.head}</h3>
+                </div>
+                <p class="text-sm sm:text-base text-violet-100/90 leading-relaxed">${c.text}</p>
+              </div>
+            `).join('')}
+          </div>
+        ` : '';
+
+        const pointsHtml = s.points ? `
+          <ul class="space-y-4 mt-6 text-left">
+            ${s.points.map(p => `
+              <li class="flex items-start gap-3 text-base sm:text-xl text-violet-100 leading-relaxed">
+                <span class="mt-2.5 w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
+                <span>${p}</span>
+              </li>
+            `).join('')}
+          </ul>
+        ` : '';
+
+        return `
+          <section class="slide" data-index="${idx}">
+            <div class="glass-card max-w-5xl w-full p-7 sm:p-12">
+              <h2 class="font-serif-title text-2xl sm:text-4xl font-bold text-white leading-snug mb-3">${s.title}</h2>
+              ${s.lead ? `<p class="text-base sm:text-xl text-violet-200 leading-relaxed">${s.lead}</p>` : ''}
+              ${pointsHtml}
+              ${cardsHtml}
+            </div>
+          </section>
+        `;
+      }).join('');
+    }
+
+    function updateUI() {
+      const slides = document.querySelectorAll('.slide');
+      slides.forEach((el, i) => {
+        el.classList.toggle('active', i === currentIndex);
+      });
+
+      const total = SLIDES_DATA.length;
+      const label = `${currentIndex + 1} / ${total}`;
+      counterTop.textContent = label;
+      counterBottom.textContent = label;
+      sectionBadge.textContent = SLIDES_DATA[currentIndex].section;
+    }
+
+    function goToSlide(index) {
+      const total = SLIDES_DATA.length;
+      currentIndex = (index + total) % total;
+      elapsedMs = 0;
+      progressBar.style.width = '0%';
+      updateUI();
+    }
+
+    function nextSlide() {
+      goToSlide(currentIndex + 1);
+    }
+
+    function prevSlide() {
+      goToSlide(currentIndex - 1);
+    }
+
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      toggleIcon.textContent = isPlaying ? '⏸' : '▶';
+      toggleLabel.textContent = isPlaying ? 'Пауза' : 'Старт';
+      lastTick = performance.now();
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    // Цикл плавного обновления полосы прогресса и автопереключения
+    function tick(now) {
+      const delta = now - lastTick;
+      lastTick = now;
+
+      if (isPlaying) {
+        elapsedMs += delta;
+        if (elapsedMs >= AUTO_DELAY_MS) {
+          elapsedMs = 0;
+          currentIndex = (currentIndex + 1) % SLIDES_DATA.length;
+          updateUI();
+        }
+        const pct = Math.min(100, (elapsedMs / AUTO_DELAY_MS) * 100);
+        progressBar.style.width = `${pct}%`;
+        const secondsLeft = Math.max(1, Math.ceil((AUTO_DELAY_MS - elapsedMs) / 1000));
+        timerBadge.textContent = `${secondsLeft}с`;
+      } else {
+        timerBadge.textContent = 'Пауза';
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    // Обработчики событий
+    btnPrev.addEventListener('click', prevSlide);
+    btnNext.addEventListener('click', nextSlide);
+    btnToggle.addEventListener('click', togglePlay);
+    btnFullscreen.addEventListener('click', toggleFullscreen);
+
+    // Управление с клавиатуры
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'ArrowRight' || e.code === 'Space') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.code === 'ArrowLeft') {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.code === 'KeyP') {
+        togglePlay();
+      } else if (e.code === 'KeyF') {
+        toggleFullscreen();
+      }
+    });
+
+    // Поддержка свайпов на телефонах и планшетах
+    let touchStartX = 0;
+    deck.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    deck.addEventListener('touchend', (e) => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 50) {
+        if (diff < 0) nextSlide();
+        else prevSlide();
+      }
+    }, { passive: true });
+
+    // Инициализация
+    buildSlides();
+    updateUI();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
